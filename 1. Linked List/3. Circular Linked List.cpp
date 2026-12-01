@@ -1,233 +1,285 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-class Node{
-    public:
+class Node {
+public:
     int data;
     Node* next;
-    Node(int data){
+
+    Node(int data) {
         this->data = data;
         this->next = NULL;
     }
 };
 
-Node* Get_last_node(Node* &head){
-    Node* last_node = head;
-    while(last_node->next != head){
-        last_node = last_node->next;
-    }
-    return last_node;
-}
+class CircularLinkedList {
+private:
+    Node* head;
 
-void Insert_At_End(Node* &head, int val){
-    Node* v = new Node(val);
-    if(head == NULL){
-        head = v;
-        v->next = head;
-        return;
+    Node* Get_Last_Node() const {
+        if (head == NULL) {
+            return NULL;
+        }
+        Node* last_node = head;
+        while (last_node->next != head) {
+            last_node = last_node->next;
+        }
+        return last_node;
     }
-    Node* last_node = Get_last_node(head);
-    last_node->next = v;
-    v->next = head;
-}
 
-void Insert_At_Beginning(Node* &head, int val){
-    Node* v = new Node(val);
-    if(head == NULL){
-        head = v;
-        v->next = head;
-        return;
+    Node* Recursive_Reverse_Helper(Node* cur, Node* tail) {
+        if (cur->next == tail) {
+            return tail;
+        }
+        Node* newHead = Recursive_Reverse_Helper(cur->next, tail);
+        cur->next->next = cur;
+        cur->next = tail;
+        return newHead;
     }
-    Node* last_node = Get_last_node(head);
-    last_node->next = v;
-    v->next = head;
-    head = v;
-}
 
-void Insert_At_Position(Node* &head, int val, int pos){
-    if(head == NULL || pos <= 0){
-        Insert_At_Beginning(head, val);
-        return;
-    }
-    Node* v = new Node(val);
-    Node* temp = head;
-    for(int i = 0; i < pos - 1 && temp->next != head; i++){
-        temp = temp->next;
-    }
-    v->next = temp->next;
-    temp->next = v;
-    return;
-}
-
-void Delete_At_Head(Node* &head){
-    if(head == NULL){
-        return;
-    }
-    if(head->next == head){
-        delete head;
+public:
+    CircularLinkedList() {
         head = NULL;
-        return;
     }
-    Node* temp = head;
-    Node* last_node = Get_last_node(head);
-    last_node->next = head->next;
-    head = last_node->next;
-    delete temp;
-}
 
-void Delete_At_End(Node* &head){
-    if(head == NULL){
-        return;
+    ~CircularLinkedList() {
+        Free_List();
     }
-    if(head->next == head){
-        delete head;
-        head = NULL;
-        return;
-    }
-    Node* last_node = Get_last_node(head);
-    Node* temp = head;
-    while(temp->next != last_node){
-        temp = temp->next;
-    }
-    temp->next = last_node->next;
-    delete last_node;
-}
 
-void Delete_At_Position(Node* &head, int pos){
-    if(head == NULL || pos < 0){
-        return;
+    int Get_Length() const {
+        if (head == NULL) {
+            return 0;
+        }
+        int count = 0;
+        Node* temp = head;
+        do {
+            count++;
+            temp = temp->next;
+        } while (temp != head);
+        return count;
     }
-    if(pos == 0){
-        Delete_At_Head(head);
-        return;
-    }
-    Node* temp = head;
-    for(int i = 0; i < pos - 1 && temp->next != head; i++){
-        temp = temp->next;
-    }
-    if(temp->next == head){
-        return;
-    }
-    Node* del = temp->next;
-    temp->next = temp->next->next;
-    delete del;
-    del = NULL;
-    return;
-}
 
-void Print_List(Node* head){
-    Node* temp = head;
-    if(temp == NULL){
-        return;
+    int Search_Value(int val) const {
+        if (head == NULL) {
+            return -1;
+        }
+        int index = 0;
+        Node* temp = head;
+        do {
+            if (temp->data == val) {
+                return index;
+            }
+            index++;
+            temp = temp->next;
+        } while (temp != head);
+        return -1;
     }
-    if(temp->next == temp){
+
+    void Insert_At_End(int val) {
+        Node* v = new Node(val);
+        if (head == NULL) {
+            head = v;
+            v->next = head;
+            return;
+        }
+        Node* last_node = Get_Last_Node();
+        last_node->next = v;
+        v->next = head;
+    }
+
+    void Insert_At_Beginning(int val) {
+        Node* v = new Node(val);
+        if (head == NULL) {
+            head = v;
+            v->next = head;
+            return;
+        }
+        Node* last_node = Get_Last_Node();
+        last_node->next = v;
+        v->next = head;
+        head = v;
+    }
+
+    void Insert_At_Position(int val, int pos) {
+        if (head == NULL || pos <= 0) {
+            Insert_At_Beginning(val);
+            return;
+        }
+        Node* v = new Node(val);
+        Node* temp = head;
+        for (int i = 0; i < pos - 1 && temp->next != head; i++) {
+            temp = temp->next;
+        }
+        v->next = temp->next;
+        temp->next = v;
+    }
+
+    void Delete_At_Head() {
+        if (head == NULL) {
+            return;
+        }
+        if (head->next == head) {
+            delete head;
+            head = NULL;
+            return;
+        }
+        Node* temp = head;
+        Node* last_node = Get_Last_Node();
+        last_node->next = head->next;
+        head = last_node->next;
+        delete temp;
+    }
+
+    void Delete_At_End() {
+        if (head == NULL) {
+            return;
+        }
+        if (head->next == head) {
+            delete head;
+            head = NULL;
+            return;
+        }
+        Node* last_node = Get_Last_Node();
+        Node* temp = head;
+        while (temp->next != last_node) {
+            temp = temp->next;
+        }
+        temp->next = last_node->next;
+        delete last_node;
+    }
+
+    void Delete_At_Position(int pos) {
+        if (head == NULL || pos < 0) {
+            return;
+        }
+        if (pos == 0) {
+            Delete_At_Head();
+            return;
+        }
+        Node* temp = head;
+        for (int i = 0; i < pos - 1 && temp->next != head; i++) {
+            temp = temp->next;
+        }
+        if (temp->next == head) {
+            return;
+        }
+        Node* del = temp->next;
+        temp->next = temp->next->next;
+        delete del;
+        del = NULL;
+    }
+
+    void Print_List() const {
+        Node* temp = head;
+        if (temp == NULL) {
+            return;
+        }
+        if (temp->next == temp) {
+            cout << temp->data << endl;
+            return;
+        }
+        while (temp->next != head) {
+            cout << temp->data << " ";
+            temp = temp->next;
+        }
         cout << temp->data << endl;
-        return;
     }
-    while(temp->next != head){
-        cout << temp->data << " ";
-        temp = temp->next;
-    }
-    cout << temp->data << endl;
-    return;
-}
 
-void Reverse_List(Node* &head){
-    if(head == NULL || head->next == head){
-        return;
+    void Reverse_List() {
+        if (head == NULL || head->next == head) {
+            return;
+        }
+        Node* prev = head;
+        Node* cur = head->next;
+        Node* nxt = NULL;
+        while (cur != head) {
+            nxt = cur->next;
+            cur->next = prev;
+            prev = cur;
+            cur = nxt;
+        }
+        head->next = prev;
+        head = prev;
     }
-    Node* prev = head;
-    Node* cur = head->next;
-    Node* nxt = NULL;
-    while(cur != head){
-        nxt = cur->next;
-        cur->next = prev;
-        prev = cur;
-        cur = nxt;
-    }
-    head->next = prev;
-    head = prev;
-}
 
-Node* Recursive_Reverse_Helper(Node* cur, Node* tail){
-    if(cur->next == tail){
-        return tail;
+    void Reverse_List_Recursive() {
+        if (head == NULL || head->next == head) {
+            return;
+        }
+        Node* tail = Get_Last_Node();
+        head = Recursive_Reverse_Helper(head, tail);
     }
-    Node* newHead = Recursive_Reverse_Helper(cur->next, tail);
-    cur->next->next = cur;
-    cur->next = tail;
-    return newHead;
-}
 
-Node* Reverse_List_Recursive(Node* head){
-    if(head == NULL || head->next == head){
-        return head;
+    void Free_List() {
+        while (head != NULL) {
+            Delete_At_Head();
+        }
     }
-    Node* tail = Get_last_node(head);
-    return Recursive_Reverse_Helper(head, tail);
-}
-
-void Free_List(Node* &head){
-    while(head != NULL){
-        Delete_At_Head(head);
-    }
-}
+};
 
 int main() {
-    Node* head = NULL;
+    CircularLinkedList list;
 
     // 1. Edge cases on an empty list
-    Print_List(head);
-    Delete_At_Head(head);
-    Delete_At_End(head);
-    Delete_At_Position(head, 0);
-    Reverse_List(head);
-    head = Reverse_List_Recursive(head);
+    cout << "Empty length: " << list.Get_Length() << ", Search 10: " << list.Search_Value(10) << endl;
+    list.Print_List();
+    list.Delete_At_Head();
+    list.Delete_At_End();
+    list.Delete_At_Position(0);
+    list.Reverse_List();
+    list.Reverse_List_Recursive();
     cout << endl;
 
     // 2. Single-node list and single-node deletions
-    Insert_At_End(head, 10);
+    list.Insert_At_End(10);
     cout << "Single node: ";
-    Print_List(head);
+    list.Print_List();
+    cout << "Length: " << list.Get_Length() << ", Search 10: " << list.Search_Value(10) << endl;
     cout << endl;
 
-    Delete_At_Head(head);
+    list.Delete_At_Head();
     cout << "After deleting single head (expect empty): ";
-    Print_List(head);
+    list.Print_List();
+    cout << "Length after delete: " << list.Get_Length() << endl;
     cout << endl;
 
     // 3. Insertions at beginning, end, and 0-based positions
-    Insert_At_Beginning(head, 20); // 20
-    Insert_At_End(head, 40);       // 20 -> 40
-    Insert_At_Position(head, 10, 0); // 10 -> 20 -> 40
-    Insert_At_Position(head, 30, 2); // 10 -> 20 -> 30 -> 40
-    Insert_At_Position(head, 50, 99); // clamps to end: 10 -> 20 -> 30 -> 40 -> 50
+    list.Insert_At_Beginning(20);    // 20
+    list.Insert_At_End(40);          // 20 -> 40
+    list.Insert_At_Position(10, 0);  // 10 -> 20 -> 40
+    list.Insert_At_Position(30, 2);  // 10 -> 20 -> 30 -> 40
+    list.Insert_At_Position(50, 99); // clamps to end: 10 -> 20 -> 30 -> 40 -> 50
     cout << "After insertions: ";
-    Print_List(head);
+    list.Print_List();
+    cout << "Length: " << list.Get_Length() << endl;
+    cout << "Search 30: " << list.Search_Value(30) << ", Search 999: " << list.Search_Value(999) << endl;
     cout << endl;
 
     // 4. Deletions at head, end, position, and out-of-bounds index
-    Delete_At_Head(head);       // 20 -> 30 -> 40 -> 50
-    Delete_At_End(head);        // 20 -> 30 -> 40
-    Delete_At_Position(head, 1); // 20 -> 40
-    Delete_At_Position(head, 10); // out-of-bounds: no change (20 -> 40)
+    list.Delete_At_Head();          // 20 -> 30 -> 40 -> 50
+    list.Delete_At_End();           // 20 -> 30 -> 40
+    list.Delete_At_Position(1);    // 20 -> 40
+    list.Delete_At_Position(10);   // out-of-bounds: no change (20 -> 40)
     cout << "After deletions: ";
-    Print_List(head);
+    list.Print_List();
+    cout << "Length: " << list.Get_Length() << ", Search 30: " << list.Search_Value(30) << endl;
     cout << endl;
 
     // 5. Iterative and recursive reversals
-    Insert_At_End(head, 60);    // 20 -> 40 -> 60
-    Reverse_List(head);         // 60 -> 40 -> 20
+    list.Insert_At_End(60);       // 20 -> 40 -> 60
+    list.Reverse_List();            // 60 -> 40 -> 20
     cout << "After iterative reverse: ";
-    Print_List(head);
+    list.Print_List();
+    cout << "Search 60: " << list.Search_Value(60) << endl;
     cout << endl;
 
-    head = Reverse_List_Recursive(head); // 20 -> 40 -> 60
+    list.Reverse_List_Recursive();  // 20 -> 40 -> 60
     cout << "After recursive reverse: ";
-    Print_List(head);
+    list.Print_List();
+    cout << "Search 60: " << list.Search_Value(60) << ", Length: " << list.Get_Length() << endl;
     cout << endl;
 
     // 6. Clean up remaining nodes
-    Free_List(head);
+    list.Free_List();
     return 0;
 }
